@@ -182,9 +182,9 @@ def read_fits_spec(filename, ext=1, wave_col="WAVELENGTH", flux_col="FLUX", prim
     """
     wave_col = wave_col.lower()
     flux_col = flux_col.lower()
+    fs = fits.open(filename)
 
     try:
-        fs = fits.open(filename)
         if primary_header:
             header = dict(fs["PRIMARY"].header)
         else:

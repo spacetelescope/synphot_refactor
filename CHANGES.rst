@@ -1,5 +1,8 @@
-1.9.1 (unreleased)
+1.9.1 (2026-12-29)
 ==================
+
+- Fixed UnboundLocalError when ``read_fits_spec()`` fails to
+  open a file. [#471]
 
 1.9.0 (2026-11-17)
 ==================
