@@ -105,3 +105,45 @@ if you opt to parameterize your filters using this method.
     plt.ylabel('Throughput')
     plt.title('HST ACS/HRC F555W')
     plt.legend(loc='upper right', numpoints=1)
+
+You can keep more FFT parameters by setting ``n_terms`` when you generate
+them. The number of parameters is not stored separately, so
+:func:`~synphot.filter_parameterization.filter_from_fft` is called the same way
+as before::
+
+    >>> fit_result_50 = filter_to_fft(bp, n_terms=50)
+    >>> len(fit_result_50[-1])  # Number of FFT parameters
+    50
+    >>> reconstructed_bp_50 = filter_from_fft(*fit_result_50)
+
+To decide how many parameters you need, compare the reconstructed filter with
+the original one using a quantity that matters for your use case. For example,
+the equivalent width of this filter is overestimated by about 23% with 10
+parameters, but only by about 2% with 50 parameters::
+
+    >>> reconstructed_bp.equivwidth() / bp.equivwidth()  # doctest: +FLOAT_CMP
+    <Quantity 1.23311>
+    >>> reconstructed_bp_50.equivwidth() / bp.equivwidth()  # doctest: +FLOAT_CMP
+    <Quantity 1.01614>
+
+.. plot::
+
+    import os
+    import matplotlib.pyplot as plt
+    from astropy.utils.data import get_pkg_data_filename
+    from synphot import SpectralElement
+    from synphot.filter_parameterization import filter_to_fft, filter_from_fft
+    filename = get_pkg_data_filename(
+        os.path.join('data', 'hst_acs_hrc_f555w.fits'),
+        package='synphot.tests')
+    bp = SpectralElement.from_file(filename)
+    w = bp.waveset
+    plt.plot(w, bp(w), 'b-', label='Original')
+    for n_terms, style in ((10, 'r--'), (50, 'k:')):
+        reconstructed_bp = filter_from_fft(*filter_to_fft(bp, n_terms=n_terms))
+        plt.plot(w, reconstructed_bp(w), style, label=f'{n_terms} FFT parameters')
+    plt.xlim(3500, 8000)
+    plt.xlabel('Wavelength (Angstrom)')
+    plt.ylabel('Throughput')
+    plt.title('HST ACS/HRC F555W')
+    plt.legend(loc='upper right', numpoints=1)
